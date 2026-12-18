@@ -1,7 +1,7 @@
 name: 動画自動収集
 on:
   schedule:
-    - cron: "0 */6 * * *"   # 6時間ごと
+    - cron: "41 */6 * * *"   # 6時間ごと。毎時0分を避けて41分に（2026-12-18〜。search.yml の23分とも重ならない）
   workflow_dispatch:
 permissions:
   contents: write
