@@ -12,7 +12,7 @@
 | 項目 | 状態・確認日 |
 |---|---|
 | 公開 | [ゴ魔乙 動画索引](https://irregularprime-source.github.io/gomaotsu-videos/)、GitHub Pages: main /docs、HTTPS強制（10-08確認） |
-| 収集 | 登録チャンネル（740。各チャンネルの最新50件）6時間ごと、検索（直近18時間。11-27 に12時間から変更）1時間ごと。同じ concurrency グループで直列化。checkout は最新の main（10-24〜）。実際の定時実行は GitHub 側の間引きで、検索は1日3〜4回（間隔は最大11.6時間）、登録チャンネルは1日2〜3回（10-29〜11-27 に確認、失敗0） |
+| 収集 | 登録チャンネル（737。各チャンネルの最新50件）6時間ごと、検索（直近18時間。11-27 に12時間から変更）1時間ごと。同じ concurrency グループで直列化。checkout は最新の main（10-24〜）。実際の定時実行は GitHub 側の間引きで、検索は1日3〜4回（間隔は最大11.6時間）、登録チャンネルは1日2〜3回（10-29〜11-27 に確認、失敗0） |
 | Python | ローカル .venv・回帰CI（Windows / Linux）・収集 Actions すべて 3.14（10-08 に 3.10 / 3.11 から移行）。旧環境 .venv-py310 は 10-08 に削除（ごみ箱へ移動）。依存は版・wheel SHA256固定 |
 | セキュリティ設定 | Dependabot alerts・セキュリティ更新、Secret scanning・push protection が有効（10-08確認） |
 | 検証 | 動画データを年別に分けた PR #48 で[回帰CI](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/40216479302)（Python 3.14）成功（10-26）。マージ後に search.yml・collect.yml を手動実行して成功（[search](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/40216584295)・[collect](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/40216612144)、どちらも新着0件）。年別ファイルをコミットする処理は 10-26〜27 の定時実行（fc477dd・bbe5899・9bdaa1f・20ed2c0）で、docs/videos/2026.json と index.json が更新されることを確認。新しいAPIキー（10-26 に作り直し）は search.yml の手動実行（[run 40289537552](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/40289537552)、10-26）と以降の定時実行で成功、公開サイトが年別ファイルから表示できることを確認。収集ワークフローの `ref: main` は search.yml の手動実行で確認（[run 40074515643](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/40074515643)、10-24）。セキュリティ対応は bc97277 の[回帰CI](https://github.com/irregularprime-source/gomaotsu-videos/actions/runs/37769514764)成功・Pages 反映を確認（10-08） |
@@ -86,7 +86,7 @@
    - 年別ファイルの収集コミット（確認済み）: 10-26〜27 の定時実行4回（自動収集2回・検索収集2回）で、新着が docs/videos/2026.json と index.json にコミットされることを確かめた。
    - 登録チャンネル740での定時の収集（確認済み）: 10-27〜29 の自動収集はすべて成功、1回約4分（10-29 に確認）。
    - 定時実行の間引き（11-27 に確認）: 10-29〜11-27 は、検索収集が1日3〜4回（設定は1時間ごと。8月中旬までは1日23回）、自動収集が1日2〜3回（設定は6時間ごと）しか動いていない。失敗は0回。検索の間隔は最大11.6時間（11-23）で、当時の窓（12時間）に近かったため、11-27 に窓を18時間にした。
-   - 登録チャンネルの HTTP 404（12-18 に確認、未対応）: 11-11〜12 ごろから、自動収集で 凪（UCST5-6tuZdZgCN-yIV_hozg、動画2件・確認済み）と t2211tada（UCv2BwUkLTqBuLW1ubT6CZEg、68件・未確認）、12-08 ごろから てすと（UCDNLkaSJHhPpbSWd0OBoANw、1件・確認済み）のアップロード一覧が404になる（チャンネルの削除・非公開化とみられる。Claude の推測）。ワークフローは成功扱いで、ほかのチャンネルの収集は続く。channels.json から外すか、取り込み済みの動画をどうするかはユーザーが判断する。12-06 に1回だけ なるせとしひこ も404（その後は出ていない）。
+   - 登録チャンネルの HTTP 404（12-18 に対応済み）: 11-11〜12 ごろから 凪・t2211tada、12-08 ごろから てすと のアップロード一覧が自動収集で404になっていた。YouTube Data API で確かめると、凪・てすとは公開のまま動画0本、t2211tada はチャンネル自体が見つからず、取り込み済みの71件（凪2・t2211tada 68・てすと1、うち確認済み3）はどれも取得できなかった。ユーザー判断で3チャンネルを channels.json から外し（740→737）、71件を削除した（515af36。除外リストは作らない）。12-06 に1回だけ なるせとしひこ も404（その後は出ていない）。今後は手動実行のたびにログの [error] の行も見る。
    - Pages の反映: 11-09〜10 に pages-build-deployment が3回、GitHub 側の時間切れ（Timeout reached）で失敗した。その後はすべて成功（11-27 に確認）。
    - 割り当ての目安: 登録チャンネル740で定時の収集は1回約740ユニット・1日約3,000ユニット（上限10,000）。過去分の取り込みや dry-run で使い切ると定時の収集が止まる（10-26 に一度超過）。
    - 大きさの様子見: 年別ファイルは最大 10.4MB（2019年）で、GitHub の警告（50MB）には遠い。index.html は静的索引で 22.5MB（1ファイルのまま増える）。公開サイトは年別ファイルを全部読む（gzip で約7MB）。index.html の静的索引を分けるかや、公開サイトの読み込み方は、重さが気になったら検討する（10-26 Claude の提案）。
