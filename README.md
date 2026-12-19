@@ -186,9 +186,14 @@ Python が見つからないか `build_static.py` が失敗したときは、そ
 4. 差分があれば `scripts/build_static.py` で静的索引と sitemap.xml を作り直し（後述「検索エンジン・AIクローラー向けの静的索引」）、
    `github-actions[bot]` がコミット＆プッシュ（検索収集も同じ）
    - コミットの前に `scripts/verify_publish.py` で公開前の検証をする（2026-12-19〜）。変わったファイルが動画データ・index.html・sitemap.xml だけか、
-     既存の動画が消えたり変わったりしていないか、動画IDの形・重複、公開年とファイル名、目次、静的索引の動画IDが動画データと一致するかを見て、
+     既存の動画が消えたり変わったりしていないか、動画IDの形・重複、公開年とファイル名、目次、静的索引の一覧の行のリンクが動画ごとにちょうど1本あるか
+     （タイトル中の URL や JSON-LD は数えない）、ステージしていない変更が無いかを見て、
      問題があればコミットせずに失敗する（自動のコミットは GITHUB_TOKEN で push するため、push で動く回帰CIが走らない。その代わり）
-   - push が先を越されたら `git pull --rebase` して静的索引を作り直し、検証し直してから再度 push する。rebase が競合したら中断する（追加分は次回の実行で取り直す）
+   - コミットの前に、今回の追加分（push 前の main に無い動画）を `scripts/reapply_additions.py save` で控える。
+     push が先を越されたら（手動の保存など）、rebase はせず、この実行の作業コピーを最新の main に揃えて、
+     控えた動画のうちまだ無いものだけを足し直し（`apply`。既存の動画は上書きしない）、静的索引を作り直して検証し直してから push する（2026-12-19〜）。
+     rebase は目次の更新日時と静的索引が必ず競合し、中断すると追加分を失っていたため
+   - 失敗したら、ジョブの要約（Summary）に追加しようとした動画・期間の指定・取り直し方が出る（`reapply_additions.py summary`）
 
 ### 検索収集（search.yml）
 
@@ -449,14 +454,15 @@ scripts/
   videos_store.py     … docs/videos/ の年別ファイルの読み書き（収集・再分類・静的索引で共用）
   serve_admin.py      … 管理ツールをローカルで開くための起動用サーバー
   check_staged.py     … 保存対象外のファイルがステージ済み・未コミット変更ありなら保存を止める
-  verify_publish.py   … 収集ワークフローの push 前の検証（既存の動画の欠落・変更、ID・年・目次・静的索引の不一致）
+  verify_publish.py   … 収集ワークフローの push 前の検証（既存の動画の欠落・変更、ID・年・目次、静的索引のリンクの数、対象外・未ステージの変更）
+  reapply_additions.py … 収集の追加分を控え、push が先を越されたら最新の main に足し直す。失敗時の要約
 tests/
   test_security.py    … ローカルサーバー・ログ・保存フローの回帰検証
   test_classify.py    … 自動分類・イベント名辞書の検証
   test_search_collect.py … 検索収集の期間指定の検証
   test_collect_options.py … collect.py の --channel / --all / 期間指定の検証
   test_videos_store.py … 年別の動画データの読み書きの検証
-  test_verify_publish.py … 公開前の検証の判定
+  test_verify_publish.py … 公開前の検証の判定と、push が先を越されたときの足し直し（一時リポジトリで再現）
 tools/
   admin.html          … ローカル専用の管理ツール（公開されない）
 .github/workflows/
