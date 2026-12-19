@@ -185,6 +185,10 @@ Python が見つからないか `build_static.py` が失敗したときは、そ
    - 既存の `videoId` は手動修正を保護するためスキップ
 4. 差分があれば `scripts/build_static.py` で静的索引と sitemap.xml を作り直し（後述「検索エンジン・AIクローラー向けの静的索引」）、
    `github-actions[bot]` がコミット＆プッシュ（検索収集も同じ）
+   - コミットの前に `scripts/verify_publish.py` で公開前の検証をする（2026-12-19〜）。変わったファイルが動画データ・index.html・sitemap.xml だけか、
+     既存の動画が消えたり変わったりしていないか、動画IDの形・重複、公開年とファイル名、目次、静的索引の動画IDが動画データと一致するかを見て、
+     問題があればコミットせずに失敗する（自動のコミットは GITHUB_TOKEN で push するため、push で動く回帰CIが走らない。その代わり）
+   - push が先を越されたら `git pull --rebase` して静的索引を作り直し、検証し直してから再度 push する。rebase が競合したら中断する（追加分は次回の実行で取り直す）
 
 ### 検索収集（search.yml）
 
@@ -440,12 +444,14 @@ scripts/
   videos_store.py     … docs/videos/ の年別ファイルの読み書き（収集・再分類・静的索引で共用）
   serve_admin.py      … 管理ツールをローカルで開くための起動用サーバー
   check_staged.py     … 保存対象外のファイルがステージ済み・未コミット変更ありなら保存を止める
+  verify_publish.py   … 収集ワークフローの push 前の検証（既存の動画の欠落・変更、ID・年・目次・静的索引の不一致）
 tests/
   test_security.py    … ローカルサーバー・ログ・保存フローの回帰検証
   test_classify.py    … 自動分類・イベント名辞書の検証
   test_search_collect.py … 検索収集の期間指定の検証
   test_collect_options.py … collect.py の --channel / --all / 期間指定の検証
   test_videos_store.py … 年別の動画データの読み書きの検証
+  test_verify_publish.py … 公開前の検証の判定
 tools/
   admin.html          … ローカル専用の管理ツール（公開されない）
 .github/workflows/
