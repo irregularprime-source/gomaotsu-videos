@@ -382,6 +382,9 @@ push が他の更新と競合して弾かれた場合は `git pull --rebase` で
 | 動的なタグ・エラー表示 | `textContent` で文字として表示し、HTML として解釈しない | 外部データや例外文字列を `innerHTML` に入れない |
 | 収集エラーのログ | 通信例外は種類と HTTP ステータスだけを記録し、キー付き URL・応答本文・トレースバックを出さない | 詳細調査でも APIキーをログへ出さない |
 | 保存用 BAT | 静的生成の前と `git add` の後で、保存対象（`docs/videos/` の年ファイルと `index.json`、tags.json、channels.json、index.html、sitemap.xml）以外のステージ済みファイルと未コミットの変更を検査（`check_staged.py`）。あれば中断し、ステージ状態や内容は変更しない | ソースコードやイベント辞書の更新は別途、差分を確認して明示的に commit する |
+| 収集ワークフローの公開前の検証 | 自動の収集コミットは GITHUB_TOKEN で push するため、push で動く回帰CIが走らない。代わりにコミットの前に `verify_publish.py` で、変わったファイルの範囲、既存の動画の欠落・変更、ID・年・目次・静的索引の一致を確かめ、問題があれば push しない（2026-12-19〜） | 収集で公開するファイルを増やすときは `ALLOWED_PATH` を見直す。手動の保存（BAT）は削除・編集を含むので対象外 |
+| main ブランチ | ruleset「main を守る（強制上書き・削除の禁止）」で force push とブランチ削除を禁止（2026-12-19〜）。通常の push は従来どおり | 履歴を書き換える操作（`push --force` など）は通らない。設定は GitHub の Settings → Rules → Rulesets |
+| 公開メモ（動画の `note`） | 動画データに入って公開され、公開サイトのキーワード検索にも引っかかる。管理ツールでは「公開メモ」と表示 | 作業記録（日付・承認の経緯など）や公開したくない内容は書かない。経緯は CHANGELOG に残す |
 | Python 依存 | 直接・間接依存を全て固定し、wheel の SHA256 を検証してインストール。Dependabot の pip 更新PRと2環境の CI で検証 | 固定だけでは将来の脆弱性には対応できないため、更新PR・アラートを確認する |
 
 ### 検証・依存更新の運用
@@ -399,7 +402,9 @@ Windows のシンボリックリンク作成権限が無い場合、その1件�
 固定値へ反映する。ハッシュ検証を外して更新を通さない。Windows と Linux（どちらも Python 3.14）
 の両方でインストール・`pip check`・回帰検証が成功してからマージする。
 
-Dependabot alerts とセキュリティ更新で新たに判明した脆弱性を追跡する。
+Dependabot alerts とセキュリティ更新で新たに判明した脆弱性を追跡する。Dependabot は GitHub の脆弱性データベースに
+載った告知しか拾わないため、上流の告知や外部の診断で見つけたものは同じ手順で手動更新する（2026-12-19 の urllib3 2.8.1 など）。
+`requirements.txt` を変えたら、手元の `.venv` も同じ手順（`--require-hashes --only-binary=:all:`）で入れ直す。
 設定の確認日と現在の検証状態は [PROJECT_STATE.md](PROJECT_STATE.md)、実行ID・過去の検証結果は
 [CHANGELOG.md](CHANGELOG.md) に記録する。
 
