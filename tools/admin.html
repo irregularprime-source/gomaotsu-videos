@@ -147,7 +147,8 @@ h1 .tag{font-size:.7rem;color:var(--warn);border:1px solid var(--warn);border-ra
 .a-addbtn:hover{color:var(--text);border-color:var(--line)}
 .a-free{background:var(--surface2);border:1px solid var(--line-soft);border-radius:999px;
   color:var(--text);font-size:.72rem;padding:4px 11px;width:130px}
-.a-note{width:100%;margin-top:10px;background:var(--surface2);border:1px solid var(--line-soft);
+.a-note-label{margin-top:10px;font-size:.7rem;color:var(--muted)}
+.a-note{width:100%;margin-top:4px;background:var(--surface2);border:1px solid var(--line-soft);
   border-radius:8px;color:var(--text);padding:7px 10px;font-size:.78rem;min-height:38px;resize:vertical}
 .a-actions{margin-top:10px;display:flex;gap:8px;align-items:center}
 
@@ -297,7 +298,7 @@ h1 .tag{font-size:.7rem;color:var(--warn);border:1px solid var(--warn);border-ra
     <span class="title">保存</span>
     <span class="empty" style="padding:0" id="save-empty">変更はまだありません</span>
     <div id="save-items" style="display:flex;gap:10px;flex-wrap:wrap"></div>
-    <span class="savehint">コピー＝内容をクリップボードへ（エディタに貼り付けて保存）／ ダウンロード＝該当ファイルとして保存。反映にはあなたによる commit / push が必要です。</span>
+    <span class="savehint">コピー＝内容をクリップボードへ（エディタに貼り付けて保存）／ ダウンロード＝該当ファイルとして保存。反映にはあなたによる commit / push が必要です。動画データはメモも含めて公開されます。</span>
   </div>
 </div>
 
@@ -524,7 +525,10 @@ function reviewCard(v){
 
   const editor = makeTagEditor(v.tags, (t)=>{ v.tags=t; markDirty("videos"); });
 
-  const note = el("textarea","a-note"); note.placeholder="メモ（任意）"; note.value=v.note||"";
+  // メモは動画データ（docs/videos/）に入り公開される。公開サイトの検索の対象にもなる（2026-12-19 ラベルで明示）。
+  const noteLabel = el("div","a-note-label","公開メモ（公開データに含まれ、公開サイトの検索の対象）");
+  const note = el("textarea","a-note"); note.placeholder="公開メモ（任意）"; note.value=v.note||"";
+  note.setAttribute("aria-label","公開メモ（公開データに含まれ、公開サイトの検索の対象）");
   note.oninput=()=>{ v.note=note.value; markDirty("videos"); };
 
   const actions = el("div","a-actions");
@@ -553,7 +557,7 @@ function reviewCard(v){
   };
   actions.append(toggle, del);
 
-  main.append(title, meta, editor.wrap, note, actions);
+  main.append(title, meta, editor.wrap, noteLabel, note, actions);
   card.append(thumb, main);
   return card;
 }
