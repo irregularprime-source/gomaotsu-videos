@@ -33,38 +33,42 @@ jobs:
             echo "変更なし"
             exit 0
           fi
-          git add -A docs/videos
-          added=$(git diff --cached docs/videos | grep -c '^+ *"videoId"')
-
-          # 検索エンジン・AIクローラー向けの静的索引を docs/videos/ から作り直す。
-          # rebase して再試行するときは、取り込んだ main のデータで作り直してから検証し直す。
-          python scripts/build_static.py
+          # 今回の追加分（push 前の main に無い動画）を控える。push が先を越されたら最新の main に足し直す。
+          python scripts/reapply_additions.py save "$RUNNER_TEMP/additions.json" --base HEAD
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A docs/videos docs/index.html docs/sitemap.xml
-          # 公開前の検証（既存の動画の欠落・変更、ID・年・目次・静的索引の不一致、対象外の変更があれば中止）
-          python scripts/verify_publish.py --base HEAD
-          git commit -m "自動収集: 動画${added}件を追加"
+          # 検索エンジン・AIクローラー向けの静的索引を docs/videos/ から作り直し、公開前の検証
+          # （既存の動画の欠落・変更、ID・年・目次・静的索引の不一致、対象外・未ステージの変更があれば中止）をしてコミットする。
+          publish() {
+            python scripts/build_static.py
+            git add -A docs/videos docs/index.html docs/sitemap.xml
+            python scripts/verify_publish.py --base HEAD
+            added=$(git diff --cached docs/videos | grep -c '^+ *"videoId"' || true)
+            git commit -m "自動収集: 動画${added}件を追加"
+          }
+          publish
 
-          # push失敗時にpull --rebaseしてリトライ
+          # push が先を越されたら（手動の保存など）、rebase はしない（目次の更新日時と静的索引が必ず競合し、
+          # 中断すると追加分を失うため。2026-12-19 Codex の改修後レビュー 1.1）。
+          # この実行の作業コピーを最新の main に揃え、今回の追加分のうちまだ無い動画だけを足し直す（既存の動画は上書きしない）。
           for i in 1 2 3 4 5; do
             if git push; then
               echo "push成功"
-              break
+              exit 0
             fi
-            echo "push失敗、rebaseしてリトライ ($i回目)"
-            if ! git pull --rebase origin main; then
-              git rebase --abort || true
-              echo "rebase が競合したため中断します（今回の追加分は次回の実行で取り直す）"
-              exit 1
+            echo "push失敗、最新の main に今回の追加分を足し直してリトライ ($i回目)"
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/reapply_additions.py apply "$RUNNER_TEMP/additions.json"
+            if [ -z "$(git status --porcelain docs/videos)" ]; then
+              echo "今回の追加分はすべて main に入っていたため終了します"
+              exit 0
             fi
-            python scripts/build_static.py
-            git add docs/index.html docs/sitemap.xml
-            git diff --cached --quiet || git commit -q --amend --no-edit
-            python scripts/verify_publish.py --base origin/main
-            if [ "$i" -eq 5 ]; then
-              echo "5回試行しても失敗しました"
-              exit 1
-            fi
+            publish
           done
+          echo "[error] 5回試行しても push できませんでした"
+          exit 1
+      - name: 失敗時の要約（追加しようとした動画と取り直し方）
+        if: failure()
+        run: python scripts/reapply_additions.py summary "$RUNNER_TEMP/additions.json" --kind 自動収集 >> "$GITHUB_STEP_SUMMARY"
