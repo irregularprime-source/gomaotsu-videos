@@ -63,12 +63,14 @@ jobs:
           if [ -n "$AFTER" ]; then period="（${AFTER}〜${BEFORE}）"; fi
 
           # 検索エンジン・AIクローラー向けの静的索引を docs/videos/ から作り直す。
-          # （下の rebase リトライ後は作り直していないが、その場合も次回実行で追いつく）
+          # rebase して再試行するときは、取り込んだ main のデータで作り直してから検証し直す。
           python scripts/build_static.py
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A docs/videos docs/index.html docs/sitemap.xml
+          # 公開前の検証（既存の動画の欠落・変更、ID・年・目次・静的索引の不一致、対象外の変更があれば中止）
+          python scripts/verify_publish.py --base HEAD
           git commit -m "検索収集${period}: 動画${added}件を追加"
 
           # push失敗時にpull --rebaseしてリトライ
@@ -78,7 +80,15 @@ jobs:
               break
             fi
             echo "push失敗、rebaseしてリトライ ($i回目)"
-            git pull --rebase origin main
+            if ! git pull --rebase origin main; then
+              git rebase --abort || true
+              echo "rebase が競合したため中断します（今回の追加分は次回の実行で取り直す）"
+              exit 1
+            fi
+            python scripts/build_static.py
+            git add docs/index.html docs/sitemap.xml
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            python scripts/verify_publish.py --base origin/main
             if [ "$i" -eq 5 ]; then
               echo "5回試行しても失敗しました"
               exit 1
