@@ -239,6 +239,9 @@ html.js #static-index{display:none}
   *{transition:none!important}
 }
 @media (max-width:480px){
+  /* 公開日の欄が横にはみ出さないよう、入力欄を縮め、入らなければ折り返す */
+  .date-range{width:100%;flex-wrap:wrap}
+  .date-range input{flex:1 1 110px;min-width:0;padding:7px 6px}
   .grid{grid-template-columns:1fr}
   header{padding-top:24px}
 }
