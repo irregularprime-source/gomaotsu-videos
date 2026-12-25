@@ -3,7 +3,7 @@
 現在の状態・合意した方針・次に必要な作業を記録する引き継ぎ用メモ。
 操作と保守手順は [README.md](README.md)、実装・設計判断・検証の履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
-最終更新: 2026-12-19 (JST、文書整理)
+最終更新: 2026-12-25 (JST、使い魔データへの切り替えリンク。件数などは 12-19 時点のまま)
 
 ## 現在の状態
 
@@ -11,7 +11,7 @@
 
 | 項目 | 状態・確認日 |
 |---|---|
-| 公開 | [ゴ魔乙 動画索引](https://irregularprime-source.github.io/gomaotsu-videos/)、GitHub Pages: main /docs、HTTPS強制（10-08確認） |
+| 公開 | [ゴ魔乙 動画索引](https://irregularprime-source.github.io/gomaotsu-videos/)、GitHub Pages: main /docs、HTTPS強制（10-08確認）。12-25 から、ページ上部に別リポジトリの[使い魔データ](https://irregularprime-source.github.io/gomaotsu-cards/)（gomaotsu-cards）への切り替えリンクがある |
 | 収集 | 登録チャンネル（737。各チャンネルの最新50件）6時間ごと、検索（直近18時間。11-27 に12時間から変更）1時間ごと。起動は毎時0分を避けて検索は23分・登録チャンネルは41分（12-18〜）。同じ concurrency グループで直列化。checkout は最新の main（10-24〜）。実際の定時実行は GitHub 側の間引きで、11-28〜12-18 は検索が1日約2回（間隔は最大25.1時間）、登録チャンネルも1日約2回（失敗0） |
 | Python | ローカル .venv・回帰CI（Windows / Linux）・収集 Actions すべて 3.14（10-08 に 3.10 / 3.11 から移行）。旧環境 .venv-py310 は 10-08 に削除（ごみ箱へ移動）。依存は版・wheel SHA256固定 |
 | セキュリティ設定 | Dependabot alerts・セキュリティ更新、Secret scanning・push protection が有効（10-08確認）。main は ruleset「main を守る（強制上書き・削除の禁止）」（id 29965208、non_fast_forward・deletion、12-19〜）。通常の push（収集2本・保存用BAT）は従来どおり |
