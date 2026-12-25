@@ -57,8 +57,14 @@ button{font-family:inherit;cursor:pointer}
 
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
 
+/* ---------- サイトの切り替え（使い魔データは別リポジトリ gomaotsu-cards） ---------- */
+.site-nav{display:flex;justify-content:center;gap:8px;padding-top:16px;font-size:0.8125rem}
+.site-nav a{padding:5px 16px;border:1px solid var(--line-soft);border-radius:999px;color:var(--muted)}
+.site-nav a:hover{border-color:var(--line)}
+.site-nav a[aria-current]{border-color:var(--gold);background:var(--gold-soft);color:var(--text)}
+
 /* ---------- header ---------- */
-header{padding:36px 0 20px;text-align:center}
+header{padding:24px 0 20px;text-align:center}
 .site-title{
   font-family:"Shippori Mincho B1",serif;
   font-weight:800;
@@ -240,6 +246,7 @@ html.js #static-index{display:none}
 </head>
 <body>
 <div class="wrap">
+  <nav class="site-nav" aria-label="ページの切り替え"><a href="./" aria-current="page">動画索引</a><a href="https://irregularprime-source.github.io/gomaotsu-cards/">使い魔データ</a></nav>
   <header>
     <h1 class="site-title">ゴ魔乙 動画索引</h1>
     <p class="site-sub">ゴシックは魔法乙女　プレイ動画アーカイブ</p>
