@@ -3,7 +3,21 @@
 現在の状態・合意した方針・次に必要な作業を記録する引き継ぎ用メモ。
 操作と保守手順は [README.md](README.md)、実装・設計判断・検証の履歴は [CHANGELOG.md](CHANGELOG.md) を参照。
 
-最終更新: 2026-12-25 (JST)
+最終更新: 2026-12-26 (JST)
+
+## 次のセッションへの引き継ぎ
+
+作業の区切りごとに書き換える（追記で伸ばさない。経緯は CHANGELOG へ）。
+
+- **作業中**: なし。
+- **次に見ること**:
+  - 定時の検索収集の間隔（年明けまで。18時間を超えて空いたら、その期間を search.yml の手動実行で補う）
+  - Dependabot の週次PR（12-31 ごろ）
+  - push が先を越されたときの足し直しの経路（本番ではまだ起きていない）
+- **ユーザーの作業・判断待ち**:
+  - 未確認動画の確認（「未分類」タグ付きも含む）
+  - 保留中の提案（「ゴ魔Ｚ」を判定語に入れるか、保存用BATの競合時の自動統合など。詳細は「4. 未完了事項・今後の運用」）
+  - iPhone の Safari 実機での、日付欄（公開日の期間指定）の表示の確認
 
 ## 現在の状態
 
@@ -130,7 +144,7 @@
 | 区分 | 対象 |
 |---|---|
 | 既存の変更対象 | docs/（index.html、app.js、videos/（年別の動画データ）、tags.json、event_names_candidates.md）、data/（channels.json、event_tags.json）、tools/、scripts/、tests/、収集2本とsecurity-check.yml、dependabot.yml、requirements.txt、BAT2本、.gitignore、README.md、PROJECT_STATE.md |
-| 文書整理で追加 | CHANGELOG.md（履歴の保管） |
+| 文書整理で追加 | CHANGELOG.md（履歴の保管）、CLAUDE.md（作業の決まり）、AGENTS.md（CLAUDE.md への案内） |
 | 自動生成・手編集しない | index.html の BUILD:STATIC マーカー間、docs/sitemap.xml。マーカー自体も消さない |
 | 削除しない | docs/googlec5a426f06dcfde4b.html（Search Consoleの所有権確認） |
 | 変更禁止・非公開維持 | _local/ 配下。既存 .claude/ も今回の作業では変更しない。ローカル .venv/ はGitに含めない |
