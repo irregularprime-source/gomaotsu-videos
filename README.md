@@ -427,6 +427,8 @@ YAML の `run` に `--only-binary=:all:` を書くときは、コロンを含む
 
 - 公開サイトの計測は Cookie・localStorage を使わない方式を選定（[GoatCounter の公式説明](https://www.goatcounter.com/help/privacy)）。
 - 管理画面: https://irregular-prime.goatcounter.com/ （**Paths** で PV、**Referrals** で流入元を確認）
+- 12-26 から、使い魔データ（gomaotsu-cards）も同じ集計先に記録している。Paths の `/gomaotsu-videos/` が動画索引、`/gomaotsu-cards/` が使い魔データ。
+  全体の合計には両方が入るので、動画索引だけの数字は Paths で見る
 - 管理ツール `tools/admin.html` は非公開かつ自分専用のため計測タグを入れていない（数字を汚さないため）
 - 計測スクリプトは中身が固定される版付きの `count.v5.js` を、改ざん検知（SRI の `integrity`）付きで読み込む。
   自動更新されないので、新機能が必要になったら [版の一覧](https://www.goatcounter.com/help/countjs-versions)
