@@ -11,6 +11,7 @@
 | [README.md](README.md) | 環境構築、管理ツール、保存、収集・保守の手順 |
 | [PROJECT_STATE.md](PROJECT_STATE.md) | 現在の状態、合意した方針、作業境界、未完了事項 |
 | [CHANGELOG.md](CHANGELOG.md) | 実装・設計判断・検証の履歴 |
+| [CLAUDE.md](CLAUDE.md) | AI アシスタントで作業するときの決まり（始め方・終え方）。[AGENTS.md](AGENTS.md) はここへの案内 |
 | [イベント名候補](docs/event_names_candidates.md) | イベント辞書へ追加する候補と確認材料 |
 
 ## サイトでできること
@@ -475,7 +476,8 @@ tools/
 .github/dependabot.yml … Actions と Python 依存の更新PRを週1回作る設定
 requirements.txt      … requests と間接依存のバージョン・wheel SHA256 の固定
 README.md             … 操作・保守手順
-PROJECT_STATE.md      … 現状・作業境界
+PROJECT_STATE.md      … 現状・作業境界・次のセッションへの引き継ぎ
+CLAUDE.md / AGENTS.md … AI アシスタントで作業するときの決まり
 CHANGELOG.md          … 変更・検証履歴
 ```
 
